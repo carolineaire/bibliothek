@@ -1,4 +1,3 @@
-FROM ubuntu:latest
-LABEL authors="noblet"
+FROM nginx:1.27.1-alpine
 
-ENTRYPOINT ["top", "-b"]
+COPY default.conf /etc/nginx/conf.d/default.conf
