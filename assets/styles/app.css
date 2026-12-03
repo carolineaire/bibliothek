@@ -1,3 +1,66 @@
-body {
-    background-color: skyblue;
-}
+/* ---------------- PAGE D'ACCUEIL ---------------- */
+    .welcome-banner {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+    }
+
+    .welcome-banner::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+
+        background-image: url('/images/lectrice.jpeg');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+
+        opacity: 0.20;
+        z-index: -1;
+    }
+
+    /* Cartes des livres */
+
+    .book-card {
+        border-radius: 12px;
+        overflow: hidden;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .book-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12) !important;
+    }
+
+    /* Couvertures des livres */
+
+    .book-cover {
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        object-fit: cover;
+        background-color: #f5f5f5;
+    }
+
+    .book-card .card-title {
+        font-size: 1rem;
+        line-height: 1.4;
+    }
+
+    .book-card .card-body {
+        padding: 1rem;
+    }
+
+    /* Rubriques en attente */
+
+    .placeholder-card {
+        min-height: 180px;
+        border-radius: 12px;
+        display: flex;
+        justify-content: center;
+    }
+
+    .placeholder-card .card-body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }

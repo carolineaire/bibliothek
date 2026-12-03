@@ -3,15 +3,109 @@
 {% block title %}Accueil - Bibliothek{% endblock %}
 
 {% block body %}
-    <h1>Bienvenue sur Bibliothek</h1>
-    <h2>les derniers ajouts</h2>
-    <p>5 objets + <a href="#">voir plus...</a></p>
-    <h2>Rubrik1</h2>
-    <p>5 objets + <a href="#">voir plus...</a></p>
-    <h2>Rubrik2</h2>
-    <p>5 objets + <a href="#">voir plus...</a></p>
-    <h2>Rubrik3</h2>
-    <p>5 objets + <a href="#">voir plus...</a></p>
-    <h2>Rubrik4</h2>
-    <p>5 objets + <a href="#">voir plus...</a></p>
+
+    <div class="container py-4">
+
+        {# Bandeau de bienvenue #}
+        <section class="welcome-banner bg-light rounded-4
+                        text-center p-5 mb-5">
+
+            <p class="text-uppercase text-secondary small fw-bold">
+                Votre bibliothèque en ligne
+            </p>
+
+            <h1 class="display-5 fw-bold">
+                Bienvenue sur Bibliothek
+            </h1>
+
+            <p class="lead text-secondary">
+                Découvrez notre collection de livres
+                et trouvez votre prochaine lecture.
+            </p>
+
+            <a href="#" class="btn btn-dark px-4 mt-2">
+                Découvrir le catalogue
+            </a>
+
+        </section>
+
+        {# Derniers ajouts #}
+        <section class="mb-5">
+
+            <div class="d-flex justify-content-between
+                        align-items-center mb-4">
+
+                <h2 class="fw-bold mb-0">
+                    Derniers ajouts
+                </h2>
+
+                <a href="#" class="text-decoration-none text-secondary">
+                    Voir plus &rarr;
+                </a>
+
+            </div>
+
+            <div class="row row-cols-2 row-cols-md-3
+                        row-cols-lg-5 g-4">
+
+                {% for book in books %}
+
+                    {% include 'elements/book_card.html.twig'
+                        with {'book': book} only %}
+
+                {% else %}
+
+                    <p class="text-secondary">
+                        Aucun livre disponible.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        {# Catégories aléatoires #}
+        {% for rubrique in briquettes %}
+
+            <section class="mb-5">
+
+                <div class="d-flex justify-content-between
+                            align-items-center mb-4">
+
+                    <h2 class="fw-bold mb-0">
+                        {{ rubrique.category.name }}
+                    </h2>
+
+                    <a href="#"
+                       class="text-secondary text-decoration-none">
+                        Voir plus &rarr;
+                    </a>
+
+                </div>
+
+                <div class="row row-cols-2 row-cols-md-3
+                            row-cols-lg-5 g-4">
+
+                    {% for book in rubrique.books %}
+
+                        {% include 'elements/book_card.html.twig'
+                            with {'book': book} only %}
+
+                    {% else %}
+
+                        <p class="text-secondary">
+                            Aucun livre dans cette catégorie.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        {% endfor %}
+
+    </div>
+
 {% endblock %}

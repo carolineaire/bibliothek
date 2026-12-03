@@ -1,0 +1,45 @@
+<div class="col">
+    <div class="card book-card h-100 border-0 shadow-sm">
+
+        {# Couverture #}
+        <img
+            src="{{ asset(
+                book.coverImage
+                ? book.coverImage
+                : 'images/default-book.jpg'
+            ) }}"
+            class="card-img-top book-cover"
+            alt="{{ book.title }}"
+        >
+
+        <div class="card-body">
+
+            {# Titre #}
+            <h5 class="card-title fw-bold">
+                {{ book.title }}
+            </h5>
+
+            {# Auteurs #}
+            <p class="card-subtitle text-secondary small mb-3">
+                {% for author in book.authors %}
+                    {{ author.firstName }} {{ author.lastName }}
+                    {% if not loop.last %}, {% endif %}
+                {% else %}
+                    Auteur inconnu
+                {% endfor %}
+            </p>
+
+            {# Description #}
+            <p class="card-text text-secondary small">
+                {% set description = book.description|default('') %}
+
+                {% if description|length > 15 %}
+                    {{ description|slice(0, 12) ~ '...' }}
+                {% else %}
+                    {{ description }}
+                {% endif %}
+            </p>
+
+        </div>
+    </div>
+</div>
