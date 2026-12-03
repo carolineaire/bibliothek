@@ -51,10 +51,4 @@ final class MainController extends AbstractController
             'briquettes' => $briquettes,
         ]);
     }
-
-    #[Route('/test', name: 'main_test', methods: ['GET'])]
-    public function test(): Response
-    {
-        return new Response("<h1>Test</h1>");
-    }
 }

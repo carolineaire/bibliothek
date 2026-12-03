@@ -1,36 +1,110 @@
 <nav class="navbar navbar-expand-lg bg-body-tertiary">
     <div class="container-fluid">
-        <a class="navbar-brand" href="#">Navbar</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+
+        <a class="navbar-brand" href="{{ path('app_home') }}">
+            Bibliothek
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarSupportedContent"
+                aria-controls="navbarSupportedContent"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
             <span class="navbar-toggler-icon"></span>
+
         </button>
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+
+        <div class="collapse navbar-collapse"
+             id="navbarSupportedContent">
+
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
                 <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="#">Accueil</a>
+                    <a class="nav-link" href="{{ path('app_home') }}">
+                        Accueil
+                    </a>
                 </li>
+
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Selection du mois</a>
+                    <a class="nav-link" href="#">
+                        Sélection du mois
+                    </a>
                 </li>
+
                 <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+
+                    <a class="nav-link dropdown-toggle"
+                       href="#"
+                       role="button"
+                       data-bs-toggle="dropdown"
+                       aria-expanded="false">
                         Toutes les rubriks
                     </a>
+
                     <ul class="dropdown-menu">
                         <li><a class="dropdown-item" href="#">Rubrik1</a></li>
                         <li><a class="dropdown-item" href="#">Rubrik2</a></li>
                         <li><a class="dropdown-item" href="#">Rubrik3</a></li>
                         <li><a class="dropdown-item" href="#">Rubrik4</a></li>
                     </ul>
+
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link disabled" aria-disabled="true">Admin</a>
-                </li>
+
+                {# Navigation administrateur #}
+                {% if is_granted('ROLE_ADMIN') %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            Admin Dashboard
+                        </a>
+                    </li>
+                {% endif %}
+
             </ul>
+
+            {# Barre de recherche #}
             <form class="d-flex" role="search">
-                <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search"/>
-                <button class="btn btn-outline-success" type="submit">Search</button>
+
+                <input class="form-control me-2"
+                       type="search"
+                       placeholder="Rechercher"
+                       aria-label="Rechercher">
+
+                <button class="btn btn-outline-dark" type="submit">
+                    Rechercher
+                </button>
+
             </form>
+
+            {# Connexion et profil utilisateur #}
+            <div class="ms-lg-3 mt-3 mt-lg-0">
+
+                {% if app.user %}
+
+                    <a href="#"
+                       class="profile-link"
+                       title="Mon profil"
+                       aria-label="Mon profil">
+
+                        <img src="{{ asset('images/user-profile-picture.jpeg') }}"
+                             alt="Photo de profil"
+                             class="profile-avatar">
+
+                    </a>
+
+                {% else %}
+
+                    <a href="{{ path('app_login') }}"
+                       class="btn btn-dark px-4">
+                        Connexion
+                    </a>
+
+                {% endif %}
+
+            </div>
+
         </div>
+
     </div>
 </nav>

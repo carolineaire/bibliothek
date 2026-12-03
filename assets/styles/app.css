@@ -72,3 +72,130 @@
         justify-content: center;
         align-items: center;
     }
+
+    /* Connexion & photo de profile */
+
+    .profile-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+    }
+
+    .profile-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #dee2e6;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .profile-avatar:hover {
+        transform: scale(1.08);
+        border-color: #212529;
+        cursor: pointer;
+    }
+
+
+/* ---------------- PAGE DE CONNEXION ---------------- */
+
+    .login-card {
+        max-width: 950px;
+    }
+
+    /* Illustration */
+
+    .login-illustration {
+        position: relative;
+        min-height: 100%;
+        background-image:
+            linear-gradient(
+                to top,
+                rgba(0, 0, 0, 0.85),
+                rgba(0, 0, 0, 0.10)
+            ),
+            url('/images/lectrice.jpeg');
+
+        background-size: cover;
+        background-position: 35% center;
+
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+    }
+
+    /* Texte sur l'illustration */
+
+    .login-illustration-content {
+        color: white;
+        padding: 2rem;
+    }
+
+    /* Champs du formulaire */
+
+    .login-card .form-control {
+        border-radius: 8px;
+        font-size: 0.95rem;
+        padding: 12px 15px;
+    }
+
+    .login-card .form-control:focus {
+        border-color: #212529;
+        box-shadow: 0 0 0 0.2rem rgba(33, 37, 41, 0.08);
+    }
+
+    .login-card .form-control::placeholder {
+        color: #adb5bd;
+    }
+
+    /* Bouton de connexion */
+
+    .login-card .btn-dark {
+        border-radius: 8px;
+        font-size: 1rem;
+        padding: 12px;
+    }
+
+
+/* ---------------- PAGE D'INSCRIPTION' ---------------- */
+
+    .login-card .form-label {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #343a40;
+    }
+
+    /* Case à cocher */
+
+    .login-card .form-check-input:checked {
+        background-color: #212529;
+        border-color: #212529;
+    }
+
+    .login-card .form-check-input:focus {
+        border-color: #212529;
+        box-shadow: 0 0 0 0.2rem rgba(33, 37, 41, 0.08);
+    }
+
+    .login-card .form-check-label {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+
+    /* Messages de validation */
+
+    .login-card .invalid-feedback {
+        font-size: 0.8rem;
+    }
+
+    /* Liens */
+
+    .login-card a {
+        text-underline-offset: 4px;
+        transition: opacity 0.2s ease;
+    }
+
+    .login-card a:hover {
+        opacity: 0.7;
+    }

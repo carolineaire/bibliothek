@@ -1,0 +1,181 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion - Bibliothek{% endblock %}
+
+{% block body %}
+
+    <div class="container py-5">
+
+        <div class="login-card card border-0 shadow-sm
+                    rounded-4 overflow-hidden mx-auto">
+
+            <div class="row g-0">
+
+                {# Partie illustration #}
+                <div class="col-md-5 d-none d-md-block">
+
+                    <div class="login-illustration">
+
+                        <div class="login-illustration-content text-center">
+
+                            <h2 class="display-6 fw-bold">
+                                Bibliothek
+                            </h2>
+
+                            <p class="fst-italic mb-0">
+                                Chaque livre est une nouvelle aventure.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {# Partie formulaire #}
+                <div class="col-md-7">
+
+                    <div class="card-body p-4 p-lg-5">
+
+                        <p class="text-uppercase text-secondary
+                                  small fw-bold mb-2">
+                            Votre bibliothèque en ligne
+                        </p>
+
+                        <h1 class="display-6 fw-bold mb-3">
+                            Connexion
+                        </h1>
+
+                        <p class="text-secondary mb-4">
+                            Heureux de vous retrouver !
+                            Connectez-vous pour emprunter des livres et accéder à votre
+                            espace personnel.
+                        </p>
+
+                        {# Messages d'erreur #}
+                        {% if error %}
+
+                            <div class="alert alert-danger" role="alert">
+                                {{ error.messageKey|trans(
+                                    error.messageData, 'security'
+                                ) }}
+                            </div>
+
+                        {% endif %}
+
+                        {% if app.user %}
+
+                            <div class="alert alert-light border">
+                                Vous êtes déjà connecté en tant que
+                                <strong>
+                                    {{ app.user.userIdentifier }}
+                                </strong>.
+
+                                <a href="{{ logout_path() }}"
+                                   class="alert-link">
+                                    Se déconnecter
+                                </a>
+                            </div>
+
+                            <a href="{{ path('app_profile') }}"
+                               class="btn btn-dark w-100">
+                                Accéder à mon profil
+                            </a>
+
+                        {% else %}
+
+                            <form method="post">
+
+                                {# Adresse e-mail #}
+                                <div class="mb-3">
+
+                                    <label for="username"
+                                           class="form-label fw-medium">
+                                        Adresse e-mail
+                                    </label>
+
+                                    <input type="email"
+                                           value="{{ last_username }}"
+                                           name="_username"
+                                           id="username"
+                                           class="form-control form-control-lg"
+                                           placeholder="exemple@email.fr"
+                                           autocomplete="email"
+                                           required
+                                           autofocus>
+
+                                </div>
+
+                                {# Mot de passe #}
+                                <div class="mb-4">
+
+                                    <label for="password"
+                                           class="form-label fw-medium">
+                                        Mot de passe
+                                    </label>
+
+                                    <input type="password"
+                                           name="_password"
+                                           id="password"
+                                           class="form-control form-control-lg"
+                                           placeholder="Votre mot de passe"
+                                           autocomplete="current-password"
+                                           required>
+
+                                </div>
+
+                                {# Protection CSRF #}
+                                <input type="hidden"
+                                       name="_csrf_token"
+                                       data-controller="csrf-protection"
+                                       value="{{ csrf_token('authenticate') }}">
+
+                                {# Bouton de connexion #}
+                                <button class="btn btn-dark btn-lg w-100"
+                                        type="submit">
+                                    Se connecter
+                                </button>
+
+                            </form>
+
+                            {# Inscription #}
+                            <hr class="my-4">
+
+                            <div class="text-center">
+
+                                <p class="text-secondary small mb-2">
+                                    Vous n'avez pas encore de compte ?
+                                </p>
+
+                                <a href="{{ path('app_register') }}"
+                                   class="text-dark fw-medium">
+                                    S'inscrire
+                                </a>
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {# Retour à l'accueil #}
+        <div class="text-center mt-4">
+
+            <a href="{{ path('app_home') }}"
+               class="text-secondary text-decoration-none small">
+
+                &larr; Retour à l'accueil
+
+            </a>
+
+        </div>
+
+    </div>
+
+{% endblock %}
