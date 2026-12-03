@@ -1,16 +1,50 @@
+{% set categoryColors = {
+    'Fantasy': '#7952b3',
+    'Science-fiction': '#0d6efd',
+    'Romance': '#d63384',
+    'Policier': '#343a40',
+    'Thriller': '#dc3545',
+    'Horreur': '#800020',
+    'Histoire': '#795548',
+    'Biographie': '#6c757d',
+    'Informatique': '#087990',
+    'Philosophie': '#495579',
+    'Aventure': '#198754',
+    'Jeunesse': '#fd7e14'
+} %}
+
 <div class="col">
     <div class="card book-card h-100 border-0 shadow-sm">
 
-        {# Couverture #}
-        <img
-            src="{{ asset(
-                book.coverImage
-                ? book.coverImage
-                : 'images/default-book.jpg'
-            ) }}"
-            class="card-img-top book-cover"
-            alt="{{ book.title }}"
-        >
+        {# Couverture et catégories #}
+        <div class="position-relative">
+
+            <img
+                src="{{ asset(
+                    book.coverImage
+                    ? book.coverImage
+                    : 'images/default-book.jpg'
+                ) }}"
+                class="card-img-top book-cover"
+                alt="{{ book.title }}"
+            >
+
+            {# Pastilles des catégories #}
+            <div class="position-absolute top-0 end-0 m-2
+                        d-flex flex-column align-items-end gap-1">
+
+                {% for category in book.categories %}
+
+                    <span class="badge rounded-pill category-badge"
+                          style="background-color: {{ categoryColors[category.name]|default('#6c757d') }};">
+                        {{ category.name }}
+                    </span>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
 
         <div class="card-body">
 
@@ -21,16 +55,19 @@
 
             {# Auteurs #}
             <p class="card-subtitle text-secondary small mb-3">
+
                 {% for author in book.authors %}
                     {{ author.firstName }} {{ author.lastName }}
                     {% if not loop.last %}, {% endif %}
                 {% else %}
                     Auteur inconnu
                 {% endfor %}
+
             </p>
 
             {# Description #}
             <p class="card-text text-secondary small">
+
                 {% set description = book.description|default('') %}
 
                 {% if description|length > 15 %}
@@ -38,8 +75,10 @@
                 {% else %}
                     {{ description }}
                 {% endif %}
+
             </p>
 
         </div>
+
     </div>
 </div>
