@@ -199,3 +199,34 @@
     .login-card a:hover {
         opacity: 0.7;
     }
+
+/* ---------------- PAGE CATALOGUE ---------------- */
+
+    /* Bandeau du catalogue */
+
+    .catalog-banner {
+        background-color: #f5f3ef !important;
+    }
+
+    /* Espacement des rubriques */
+
+    .catalog-banner + section {
+        margin-top: 3rem;
+    }
+
+    /* Liens des rubriques */
+
+    section .text-dark.fw-medium {
+        transition: opacity 0.2s ease;
+    }
+
+    section .text-dark.fw-medium:hover {
+        opacity: 0.6;
+    }
+
+
+/* ---------------- PAGE RUBRIQUE ---------------- */
+
+/* ---------------- PAGE PROFIL ---------------- */
+
+/* ---------------- PAGE LIVRE ---------------- */

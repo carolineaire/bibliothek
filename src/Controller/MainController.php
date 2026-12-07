@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Category;
 use App\Repository\BookRepository;
 use App\Repository\CategoryRepository;
 use App\Repository\UserRepository;
@@ -49,6 +50,35 @@ final class MainController extends AbstractController
         return $this->render('main/index.html.twig', [
             'books' => $books,
             'briquettes' => $briquettes,
+        ]);
+    }
+
+    #[Route('/catalog', name: 'app_catalog')]
+    public function showAllCategories(): Response
+    {
+        $categories = $this->crepo->findBy([], ['name' => 'ASC']);
+        $briquettes = [];
+
+        foreach ($categories as $category) {
+            $briquettes[] = [
+                'category' => $category,
+                'books' => $this->brepo->findLatestByCategory($category, 5),
+            ];
+        }
+
+        return $this->render('main/catalog.html.twig', [
+            'briquettes' => $briquettes,
+        ]);
+    }
+
+    #[Route('/rubrik/{id}', name: 'app_category_show', requirements: ['id' => '\d+'])]
+    public function showCategory(Category $category): Response
+    {
+        $books = $this->brepo->findLatestByCategory($category, 50);
+
+        return $this->render('main/category.html.twig', [
+            'category' => $category,
+            'books'    => $books,
         ]);
     }
 }

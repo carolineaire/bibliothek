@@ -2,7 +2,7 @@
     <div class="container-fluid">
 
         <a class="navbar-brand" href="{{ path('app_home') }}">
-            Bibliothek
+            |||Bibliothek|||
         </a>
 
         <button class="navbar-toggler" type="button"
@@ -40,14 +40,27 @@
                        role="button"
                        data-bs-toggle="dropdown"
                        aria-expanded="false">
-                        Toutes les rubriks
+                        Toutes les rubriques
                     </a>
 
                     <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="#">Rubrik1</a></li>
-                        <li><a class="dropdown-item" href="#">Rubrik2</a></li>
-                        <li><a class="dropdown-item" href="#">Rubrik3</a></li>
-                        <li><a class="dropdown-item" href="#">Rubrik4</a></li>
+                        {% for category in nav_categories() %}
+                            <li>
+                                <a class="dropdown-item {{ app.request.get('_route') == 'app_category_show' and app.request.get('id') == category.id ? 'active' }}"
+                                   href="{{ path('app_category_show', {id: category.id}) }}">
+                                    {{ category.name }}
+                                </a>
+                            </li>
+                        {% else %}
+                            <li><span class="dropdown-item-text text-muted">Aucune rubrik</span></li>
+                        {% endfor %}
+
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item" href="{{ path('app_catalog') }}">
+                                Voir tout le catalogue
+                            </a>
+                        </li>
                     </ul>
 
                 </li>

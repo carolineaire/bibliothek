@@ -1,0 +1,81 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Catalogue - Bibliothek{% endblock %}
+
+{% block body %}
+
+    <div class="container py-5">
+
+        {# En-tête du catalogue #}
+        <section class="catalog-banner bg-light rounded-4 text-center p-5 mb-5">
+
+            <p class="text-uppercase text-secondary small fw-bold">
+                Explorez notre collection
+            </p>
+
+            <h1 class="display-5 fw-bold">
+                Notre catalogue
+            </h1>
+
+            <p class="lead text-secondary mb-0">
+                Retrouvez tous nos livres classés par rubrique
+                et trouvez votre prochaine lecture.
+            </p>
+
+        </section>
+
+        {# Toutes les rubriques #}
+        {% for rubrique in briquettes %}
+
+            <section class="mb-5">
+
+                {# Titre et lien vers la rubrique #}
+                <div class="d-flex justify-content-between align-items-center mb-4">
+
+                    <h2 class="fw-bold mb-0">
+                        {{ rubrique.category.name }}
+                    </h2>
+
+                    <a href="#"
+                       class="text-dark text-decoration-none fw-medium">
+
+                        Voir toute la rubrique &rarr;
+
+                    </a>
+
+                </div>
+
+                {# Les 5 derniers livres #}
+                <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
+
+                    {% for book in rubrique.books %}
+
+                        {% include 'elements/book_card.html.twig'
+                            with {'book': book} only %}
+
+                    {% else %}
+
+                        <div class="col-12">
+                            <p class="text-secondary">
+                                Aucun livre disponible dans cette rubrique.
+                            </p>
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        {% else %}
+
+            <p class="text-center text-secondary">
+                Aucune rubrique disponible pour le moment.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+{% endblock %}

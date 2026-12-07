@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ category.name }}{% endblock %}
+
+{% block body %}
+    <div class="container my-4">
+
+        <div class="d-flex align-items-baseline justify-content-between mb-4">
+            <h1 class="mb-0">{{ category.name }}</h1>
+            <span class="text-secondary">
+            {{ books|length }} livre{{ books|length > 1 ? 's' }}
+        </span>
+        </div>
+
+        {% if books is not empty %}
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+                {% for book in books %}
+                    {% include 'elements/book_card.html.twig' with { book: book } only %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted">Aucun livre dans cette rubrik pour le moment.</p>
+        {% endif %}
+
+    </div>
+{% endblock %}
