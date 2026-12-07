@@ -230,3 +230,63 @@
 /* ---------------- PAGE PROFIL ---------------- */
 
 /* ---------------- PAGE LIVRE ---------------- */
+
+.book-detail {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+/* Couverture */
+
+.book-detail-cover {
+    max-width: 320px;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+}
+
+/* Résumé */
+
+.book-description {
+    line-height: 1.7;
+    color: #343a40;
+    white-space: pre-line;
+}
+
+/* Fiche technique */
+
+.book-specs {
+    border-top: 1px solid #dee2e6;
+    padding-top: 1.5rem;
+    font-size: 0.95rem;
+}
+
+.book-specs dt {
+    font-weight: 500;
+    color: #6c757d;
+}
+
+.book-specs dd {
+    color: #212529;
+}
+
+/* Encart connexion */
+
+.book-login-notice {
+    background-color: #f5f3ef;
+    border-left: 4px solid #212529;
+}
+
+.book-login-notice a.text-dark {
+    text-underline-offset: 4px;
+    transition: opacity 0.2s ease;
+}
+
+.book-login-notice a.text-dark:hover {
+    opacity: 0.7;
+}
+
+/* Fil d'Ariane */
+
+.breadcrumb-item a:hover {
+    color: #212529 !important;
+}

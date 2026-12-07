@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Book;
 use App\Entity\Category;
 use App\Repository\BookRepository;
 use App\Repository\CategoryRepository;
@@ -49,6 +50,14 @@ final class MainController extends AbstractController
         return $this->render('main/index.html.twig', [
             'books' => $books,
             'briquettes' => $briquettes,
+        ]);
+    }
+
+    #[Route('/livre/{id}', name: 'app_book_show', requirements: ['id' => '\d+'])]
+    public function showBook(Book $book): Response
+    {
+        return $this->render('main/book.html.twig', [
+            'book' => $book,
         ]);
     }
 

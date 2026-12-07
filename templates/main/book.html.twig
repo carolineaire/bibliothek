@@ -1,0 +1,178 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ book.title }} - Bibliothek{% endblock %}
+
+{% block body %}
+
+    <div class="container py-5">
+
+        {# Fil d'Ariane #}
+        <nav aria-label="breadcrumb" class="mb-5">
+            <ol class="breadcrumb small">
+
+                <li class="breadcrumb-item">
+                    <a href="{{ path('app_home') }}"
+                       class="text-secondary text-decoration-none">
+                        Accueil
+                    </a>
+                </li>
+
+                {% if book.categories|length > 0 %}
+                    {% set mainCategory = book.categories|first %}
+                    <li class="breadcrumb-item">
+                        <a href="{{ path('app_category_show', {id: mainCategory.id}) }}"
+                           class="text-secondary text-decoration-none">
+                            {{ mainCategory.name }}
+                        </a>
+                    </li>
+                {% endif %}
+
+                <li class="breadcrumb-item active" aria-current="page">
+                    {{ book.title }}
+                </li>
+
+            </ol>
+        </nav>
+
+        <div class="book-detail row g-5">
+
+            {# Couverture #}
+            <div class="col-md-4 text-center text-md-start">
+
+                <img src="{{ book.coverImage
+                ? asset('images/covers/' ~ book.coverImage)
+                : asset('images/default-book.jpg') }}"
+                     alt="Couverture de {{ book.title }}"
+                     class="book-cover book-detail-cover">
+
+            </div>
+
+            {# Informations #}
+            <div class="col-md-8">
+
+                {# Catégories #}
+                <div class="mb-3">
+                    {% for category in book.categories %}
+                        <span class="badge category-badge bg-dark rounded-pill me-1">
+                            {{ category.name }}
+                        </span>
+                    {% endfor %}
+                </div>
+
+                {# Titre #}
+                <h1 class="display-5 fw-bold mb-2">
+                    {{ book.title }}
+                </h1>
+
+                {# Auteur(s) #}
+                <p class="lead text-secondary mb-4">
+                    {% for author in book.authors %}
+                        {{ author.firstname }} {{ author.lastname }}{{ not loop.last ? ', ' }}
+                    {% else %}
+                        Auteur inconnu
+                    {% endfor %}
+                </p>
+
+                {# Résumé #}
+                <h2 class="h6 text-uppercase text-secondary fw-bold mb-2">
+                    Résumé
+                </h2>
+
+                <p class="book-description mb-4">
+                    {{ book.description ?? 'Aucune description disponible.' }}
+                </p>
+
+                {# Fiche technique #}
+                <dl class="book-specs row mb-4">
+
+                    <dt class="col-sm-4">ISBN</dt>
+                    <dd class="col-sm-8">{{ book.isbn }}</dd>
+
+                    <dt class="col-sm-4">Nombre de pages</dt>
+                    <dd class="col-sm-8">
+                        {{ book.pageCount ?? 'Non renseigné' }}
+                    </dd>
+
+                    <dt class="col-sm-4">Date de parution</dt>
+                    <dd class="col-sm-8">
+                        {{ book.publicationDate
+                        ? book.publicationDate|date('d/m/Y')
+                        : 'Non renseignée' }}
+                    </dd>
+
+                    <dt class="col-sm-4">
+                        Catégorie{{ book.categories|length > 1 ? 's' }}
+                    </dt>
+                    <dd class="col-sm-8">
+                        {% for category in book.categories %}
+                            <a href="{{ path('app_category_show', {id: category.id}) }}"
+                               class="text-dark">{{ category.name }}</a>{{ not loop.last ? ', ' }}
+                        {% else %}
+                            Non renseignée
+                        {% endfor %}
+                    </dd>
+
+                    <dt class="col-sm-4">Disponibilité</dt>
+                    <dd class="col-sm-8">
+                        {% if book.quantity > 0 %}
+                            <span class="text-success fw-medium">
+                                {{ book.quantity }}
+                                exemplaire{{ book.quantity > 1 ? 's' }}
+                                disponible{{ book.quantity > 1 ? 's' }}
+                            </span>
+                        {% else %}
+                            <span class="text-danger fw-medium">
+                                Indisponible
+                            </span>
+                        {% endif %}
+                    </dd>
+
+                </dl>
+
+                {# Emprunt #}
+                {% if app.user %}
+
+                    <button type="button" class="btn btn-dark btn-lg px-5">
+                        Emprunter
+                    </button>
+
+                {% else %}
+
+                    <div class="book-login-notice rounded-4 p-4">
+
+                        <p class="fw-bold mb-1">
+                            Connectez-vous pour emprunter
+                        </p>
+
+                        <p class="text-secondary small mb-3">
+                            Vous devez avoir un compte Bibliothek
+                            pour emprunter ce livre.
+                        </p>
+
+                        <a href="{{ path('app_login') }}" class="btn btn-dark me-2">
+                            Se connecter
+                        </a>
+
+                        <a href="{{ path('app_register') }}" class="text-dark fw-medium small">
+                            Créer un compte
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {# Retour au catalogue #}
+        <div class="text-center mt-5">
+            <a href="{{ path('app_catalog') }}"
+               class="text-secondary text-decoration-none small">
+                &larr; Retour au catalogue
+            </a>
+        </div>
+
+    </div>
+
+{% endblock %}
