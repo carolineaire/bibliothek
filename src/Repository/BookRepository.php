@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\Book;
 use App\Entity\Category;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -38,6 +39,17 @@ class BookRepository extends ServiceEntityRepository
             ->orderBy('b.createdAt', 'DESC')
             ->getQuery()
             ->getResult();
+    }
+
+    public function findLatestPaginated(int $page, int $limit = 20): Paginator
+    {
+        $query = $this->createQueryBuilder('b')
+            ->orderBy('b.createdAt', 'DESC')
+            ->setFirstResult(($page - 1) * $limit)
+            ->setMaxResults($limit)
+            ->getQuery();
+
+        return new Paginator($query);
     }
 
 //    /**

@@ -8,6 +8,7 @@ use App\Repository\CategoryRepository;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -27,14 +28,12 @@ final class MainController extends AbstractController
     #[Route('/', name: 'app_home')]
     public function index(): Response
     {
-        //Afficher les 5 derniers livres ajoutés
         $books = $this->brepo->findBy(
             [],
             ['createdAt' => 'DESC'],
             5
         );
 
-        //Récupération des catégories, aléatoire, par 3, et de leur 5 derners livres
         $categories = $this->crepo->findAll();
         shuffle($categories);
         $categories = array_slice($categories, 0, 3);
@@ -68,6 +67,29 @@ final class MainController extends AbstractController
 
         return $this->render('main/catalog.html.twig', [
             'briquettes' => $briquettes,
+        ]);
+    }
+
+    #[Route('/nouveautes', name: 'app_latest_books')]
+    public function latestBooks(Request $request): Response
+    {
+        $limit = 20;
+        $page = max(1, $request->query->getInt('page', 1));
+
+        $books = $this->brepo->findLatestPaginated($page, $limit);
+
+        $total = count($books);
+        $pages = max(1, (int) ceil($total / $limit));
+
+        if ($page > $pages) {
+            return $this->redirectToRoute('app_latest_books', ['page' => $pages]);
+        }
+
+        return $this->render('main/latest.html.twig', [
+            'books' => $books,
+            'page'  => $page,
+            'pages' => $pages,
+            'total' => $total,
         ]);
     }
 

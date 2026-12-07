@@ -39,7 +39,7 @@
                     Derniers ajouts
                 </h2>
 
-                <a href="#" class="text-decoration-none text-secondary">
+                <a href="{{ path('app_latest_books') }}" class="text-decoration-none text-secondary">
                     Voir plus &rarr;
                 </a>
 
@@ -77,7 +77,7 @@
                         {{ rubrique.category.name }}
                     </h2>
 
-                    <a href="#"
+                    <a href="{{ path('app_category_show', {id: rubrique.category.id}) }}"
                        class="text-secondary text-decoration-none">
                         Voir plus &rarr;
                     </a>

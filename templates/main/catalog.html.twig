@@ -37,7 +37,8 @@
                         {{ rubrique.category.name }}
                     </h2>
 
-                    <a href="#"
+                    <a
+                        href="{{ path('app_category_show', {id: rubrique.category.id}) }}"
                        class="text-dark text-decoration-none fw-medium">
 
                         Voir toute la rubrique &rarr;
