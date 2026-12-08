@@ -65,15 +65,6 @@
 
                 </li>
 
-                {# Navigation administrateur #}
-                {% if is_granted('ROLE_ADMIN') %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">
-                            Admin Dashboard
-                        </a>
-                    </li>
-                {% endif %}
-
             </ul>
 
             {# Barre de recherche #}
@@ -95,7 +86,7 @@
 
                 {% if app.user %}
 
-                    <a href="#"
+                    <a href="{{ path('app_profile') }}"
                        class="profile-link"
                        title="Mon profil"
                        aria-label="Mon profil">

@@ -1,0 +1,123 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon profil - Bibliothek{% endblock %}
+
+{% block body %}
+
+    <div class="container py-5">
+
+        {# En-tête du profil #}
+        <section class="profile-banner rounded-4 p-4 p-lg-5 mb-5">
+
+            <div class="d-flex flex-column flex-md-row align-items-center gap-4 text-center text-md-start">
+
+                <img src="{{ asset('images/user-profile-picture.jpeg') }}"
+                     alt="Photo de profil"
+                     class="profile-picture-lg">
+
+                <div class="flex-grow-1">
+
+                    <p class="text-uppercase text-secondary small fw-bold mb-1">
+                        Mon espace lecteur
+                    </p>
+
+                    <h1 class="display-6 fw-bold mb-1">
+                        Bonjour {{ user.firstname }} !
+                    </h1>
+
+                    <p class="text-secondary mb-0">
+                        Membre depuis le {{ user.createdAt|date('d/m/Y') }}
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <span class="badge bg-dark rounded-pill ms-2">Administrateur</span>
+                        {% endif %}
+                    </p>
+
+                </div>
+
+                {# Accès administration #}
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a href="{{ path('app_admin') }}" class="btn btn-dark px-4">
+                        Tableau de bord admin
+                    </a>
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        <div class="row g-5">
+
+            {# Informations personnelles #}
+            <div class="col-lg-7">
+
+                <h2 class="h4 fw-bold mb-4">
+                    Mes informations
+                </h2>
+
+                <dl class="profile-specs row mb-4">
+
+                    <dt class="col-sm-4">Prénom</dt>
+                    <dd class="col-sm-8">{{ user.firstname }}</dd>
+
+                    <dt class="col-sm-4">Nom</dt>
+                    <dd class="col-sm-8">{{ user.lastname }}</dd>
+
+                    <dt class="col-sm-4">Adresse e-mail</dt>
+                    <dd class="col-sm-8">{{ user.email }}</dd>
+
+                </dl>
+
+                <a href="{{ path('app_profile_edit') }}" class="btn btn-dark px-4">
+                    Modifier mes informations
+                </a>
+
+            </div>
+
+            {# Emprunts #}
+            <div class="col-lg-5">
+
+                <h2 class="h4 fw-bold mb-4">
+                    Mes emprunts
+                </h2>
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-6">
+                        <div class="profile-stat rounded-4 p-4 text-center">
+                            <p class="display-6 fw-bold mb-0">{{ activeLoans }}</p>
+                            <p class="text-secondary small mb-0">
+                                en cours
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="profile-stat rounded-4 p-4 text-center">
+                            <p class="display-6 fw-bold mb-0">{{ totalLoans }}</p>
+                            <p class="text-secondary small mb-0">
+                                au total
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <a href="{{ path('app_profile_loan') }}" class="text-dark fw-medium profile-link-arrow">
+                    Voir mes emprunts &rarr;
+                </a>
+
+            </div>
+
+        </div>
+
+        {# Déconnexion #}
+        <div class="text-center mt-5 pt-4 border-top">
+            <a href="{{ path('app_logout') }}"
+               class="text-secondary text-decoration-none small">
+                Se déconnecter
+            </a>
+        </div>
+
+    </div>
+
+{% endblock %}
