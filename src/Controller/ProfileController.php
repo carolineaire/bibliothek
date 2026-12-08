@@ -2,10 +2,17 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
+use App\Form\ChangePasswordFormType;
+use App\Form\ProfileFormType;
 use App\Repository\LoanRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class ProfileController extends AbstractController
 {
@@ -31,10 +38,47 @@ final class ProfileController extends AbstractController
     }
 
     #[Route('/profile/edit-profile', name: 'app_profile_edit')]
-    public function editProfile(): Response
+    #[IsGranted('ROLE_USER')]
+    public function editProfile(
+        Request $request,
+        EntityManagerInterface $em,
+        UserPasswordHasherInterface $hasher): Response
     {
+        /** @var User $user */
+        $user = $this->getUser();
+
+        // --- Informations personnelles ---
+        $profileForm = $this->createForm(ProfileFormType::class, $user);
+        $profileForm->handleRequest($request);
+
+        if ($profileForm->isSubmitted()) {
+            if ($profileForm->isValid()) {
+                $em->flush();
+                $this->addFlash('success', 'Vos informations ont été mises à jour.');
+
+                return $this->redirectToRoute('app_profile');
+            }
+
+            $em->refresh($user);
+        }
+
+        // --- Mot de passe ---
+        $passwordForm = $this->createForm(ChangePasswordFormType::class);
+        $passwordForm->handleRequest($request);
+
+        if ($passwordForm->isSubmitted() && $passwordForm->isValid()) {
+            $newPassword = $passwordForm->get('newPassword')->getData();
+            $user->setPassword($hasher->hashPassword($user, $newPassword));
+            $em->flush();
+
+            $this->addFlash('success', 'Votre mot de passe a été modifié.');
+
+            return $this->redirectToRoute('app_profile');
+        }
+
         return $this->render('user-profile/edit_profil.html.twig', [
-            'controller_name' => 'ProfileController',
+            'profileForm' => $profileForm,
+            'passwordForm' => $passwordForm,
         ]);
     }
 
