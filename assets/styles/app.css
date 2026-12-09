@@ -623,3 +623,56 @@ html {
 .admin-panel .form-check-label {
     cursor: pointer;
 }
+
+/* ---------- Formulaire livre ---------- */
+
+/* Listes de cases à cocher (auteurs, catégories) */
+
+.choices-box fieldset > div,
+.choices-box .form-check-list {
+    max-height: 180px;
+    overflow-y: auto;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 12px 15px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 4px 12px;
+}
+
+.choices-box legend {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #343a40;
+}
+
+.choices-box .form-check-label {
+    color: #212529;
+}
+
+/* Aperçu de la couverture */
+
+.cover-preview {
+    width: 90px;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    flex-shrink: 0;
+}
+
+/* Aide sous les champs */
+
+.login-card .form-text {
+    font-size: 0.8rem;
+}
+
+/* Encart nouvel auteur */
+
+.new-author-box {
+    background-color: #f5f3ef;
+}
+
+.new-author-box .mb-3:last-child {
+    margin-bottom: 0 !important;
+}

@@ -1,1 +1,228 @@
-<p>Fomulaire d'ajout de livre works!</p>
+{% extends 'base.html.twig' %}
+
+{% form_theme bookForm 'bootstrap_5_layout.html.twig' %}
+
+{% block title %}
+    {{ isEdit ? 'Modifier « ' ~ book.title ~ ' »' : 'Ajouter un livre' }} - Bibliothek
+{% endblock %}
+
+{% block body %}
+
+    <div class="container py-5">
+
+        <div class="login-card card border-0 shadow-sm
+                    rounded-4 overflow-hidden mx-auto">
+
+            <div class="row g-0">
+
+                {# Partie illustration #}
+                <div class="col-md-5 d-none d-md-block">
+
+                    <div class="login-illustration">
+
+                        <div class="login-illustration-content text-center">
+
+                            <h2 class="display-6 fw-bold">
+                                Bibliothek
+                            </h2>
+
+                            <p class="fst-italic mb-0">
+                                {{ isEdit
+                                ? 'Gardez le catalogue à jour, page après page.'
+                                : 'Chaque livre ajouté est une nouvelle histoire à partager.' }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {# Partie formulaire #}
+                <div class="col-md-7">
+
+                    <div class="card-body p-4 p-lg-5">
+
+                        <p class="text-uppercase text-secondary
+                                  small fw-bold mb-2">
+                            Administration
+                        </p>
+
+                        <h1 class="display-6 fw-bold mb-3">
+                            {{ isEdit ? 'Modifier le livre' : 'Ajouter un livre' }}
+                        </h1>
+
+                        <p class="text-secondary mb-4">
+                            {% if isEdit %}
+                                Vous modifiez <strong class="text-dark">{{ book.title }}</strong>.
+                                Ajouté le {{ book.createdAt|date('d/m/Y') }}.
+                            {% else %}
+                                Renseignez les informations du livre
+                                pour l'ajouter au catalogue.
+                            {% endif %}
+                        </p>
+
+                        {{ form_start(bookForm) }}
+
+                        {{ form_errors(bookForm) }}
+
+                        {# ---------- Informations générales ---------- #}
+
+                        <h2 class="h5 fw-bold mb-3">
+                            Informations générales
+                        </h2>
+
+                        {{ form_row(bookForm.title) }}
+
+                        <div class="row">
+
+                            <div class="col-sm-6">
+                                {{ form_row(bookForm.isbn) }}
+                            </div>
+
+                            <div class="col-sm-6">
+                                {{ form_row(bookForm.publicationDate) }}
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+
+                            <div class="col-sm-6">
+                                {{ form_row(bookForm.pageCount) }}
+                            </div>
+
+                            <div class="col-sm-6">
+                                {{ form_row(bookForm.quantity) }}
+                            </div>
+
+                        </div>
+
+                        {{ form_row(bookForm.description) }}
+
+                        <hr class="my-4">
+
+                        {# ---------- Auteurs et catégories ---------- #}
+
+                        <h2 class="h5 fw-bold mb-3">
+                            Auteurs et catégories
+                        </h2>
+
+                        {# Auteurs existants #}
+                        <div class="choices-box mb-3">
+                            {{ form_row(bookForm.authors) }}
+                        </div>
+
+                        {# Nouvel auteur #}
+                        <div class="new-author-box rounded-3 p-3 mb-4">
+
+                            <p class="small fw-medium mb-2">
+                                Auteur absent de la liste ? Ajoutez-le :
+                            </p>
+
+                            <div class="row">
+
+                                <div class="col-sm-6">
+                                    {{ form_row(bookForm.newAuthorFirstname, {
+                                        attr: {placeholder: 'Ex. Victor'}
+                                    }) }}
+                                </div>
+
+                                <div class="col-sm-6">
+                                    {{ form_row(bookForm.newAuthorLastname, {
+                                        attr: {placeholder: 'Ex. Hugo'}
+                                    }) }}
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        {# Catégories #}
+                        <div class="choices-box mb-3">
+                            {{ form_row(bookForm.categories) }}
+                        </div>
+
+                        <hr class="my-4">
+
+                        {# ---------- Couverture ---------- #}
+
+                        <h2 class="h5 fw-bold mb-3">
+                            Couverture
+                        </h2>
+
+                        <div class="d-flex align-items-start gap-4 mb-4">
+
+                            <img src="{{ book.coverImage
+                            ? asset('images/covers/' ~ book.coverImage)
+                            : asset('images/default-book.jpg') }}"
+                                 alt="Aperçu de la couverture"
+                                 class="cover-preview"
+                                 id="cover-preview">
+
+                            <div class="flex-grow-1">
+                                {{ form_row(bookForm.coverImage, {
+                                    help: isEdit and book.coverImage
+                                    ? 'Laissez vide pour conserver la couverture actuelle. JPG, PNG ou WEBP — 2 Mo maximum.'
+                                    : 'JPG, PNG ou WEBP — 2 Mo maximum.'
+                                }) }}
+                            </div>
+
+                        </div>
+
+                        {# Bouton d'enregistrement #}
+                        <button type="submit"
+                                class="btn btn-dark btn-lg w-100">
+
+                            {{ isEdit ? 'Enregistrer les modifications' : 'Ajouter le livre' }}
+
+                        </button>
+
+                        {{ form_end(bookForm) }}
+
+                        <hr class="my-4">
+
+                        {# Liens #}
+                        <div class="text-center">
+
+                            {% if isEdit %}
+                                <a href="{{ path('app_book_show', {id: book.id}) }}"
+                                   class="text-dark fw-medium d-block mb-2">
+                                    Voir la fiche du livre
+                                </a>
+                            {% endif %}
+
+                            <a href="{{ path('app_admin') }}"
+                               class="text-dark fw-medium">
+
+                                Annuler et revenir au tableau de bord
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {# Aperçu de la couverture avant envoi #}
+    <script>
+        const coverInput = document.getElementById('{{ bookForm.coverImage.vars.id }}');
+        const coverPreview = document.getElementById('cover-preview');
+
+        coverInput.addEventListener('change', () => {
+            const file = coverInput.files[0];
+
+            if (file && file.type.startsWith('image/')) {
+                coverPreview.src = URL.createObjectURL(file);
+            }
+        });
+    </script>
+
+{% endblock %}

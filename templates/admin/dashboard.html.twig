@@ -257,9 +257,9 @@
                            placeholder="Rechercher un titre, un auteur, un ISBN…"
                            data-filter-table="books-table">
 
-                    <button type="button" class="btn btn-dark text-nowrap px-4">
+                    <a href="{{ path('app_admin_book') }}" type="button" class="btn btn-dark text-nowrap px-4">
                         + Ajouter un livre
-                    </button>
+                    </a>
                 </div>
 
             </div>
@@ -326,7 +326,8 @@
                             <td class="text-end text-nowrap">
                                 <a href="{{ path('app_book_show', {id: book.id}) }}"
                                    class="btn btn-sm btn-light">Voir</a>
-                                <a href="{{ path('app_admin_book') }}" type="button" class="btn btn-sm btn-outline-dark">Modifier</a>
+                                <a href="{{ path('app_admin_book_edit', {id: book.id}) }}"
+                                   class="btn btn-sm btn-outline-dark">Modifier</a>
                                 <button type="button" class="btn btn-sm btn-outline-danger">Supprimer</button>
                             </td>
 
@@ -471,7 +472,12 @@
             </div>
 
         </div>
-
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success alert-dismissible fade show rounded-4 mb-4" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+            </div>
+        {% endfor %}
     </div>
 
     {# Recherche dans le tableau des livres #}
