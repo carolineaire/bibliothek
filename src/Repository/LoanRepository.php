@@ -29,6 +29,43 @@ class LoanRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    // Tous les emprunts, du plus récent au plus ancien
+    public function findAllWithRelations(): array
+    {
+        return $this->createQueryBuilder('l')
+            ->addSelect('b', 'u')
+            ->join('l.book', 'b')
+            ->join('l.user', 'u')
+            ->orderBy('l.borrowedAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+// Nombre d'exemplaires empruntés par livre : [bookId => total]
+    public function countActiveByBook(): array
+    {
+        $rows = $this->createQueryBuilder('l')
+            ->select('IDENTITY(l.book) AS bookId, COUNT(l.id) AS total')
+            ->andWhere('l.returnedAt IS NULL')
+            ->groupBy('l.book')
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_column($rows, 'total', 'bookId');
+    }
+
+// Nombre d'emprunts en retard
+    public function countLate(): int
+    {
+        return (int) $this->createQueryBuilder('l')
+            ->select('COUNT(l.id)')
+            ->andWhere('l.returnedAt IS NULL')
+            ->andWhere('l.dueDate < :today')
+            ->setParameter('today', new \DateTimeImmutable('today'))
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
 //    /**
 //     * @return Loan[] Returns an array of Loan objects
 //     */

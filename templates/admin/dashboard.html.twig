@@ -1,4 +1,518 @@
-<p>dashborad works!</p>
-<a href="{{ path('app_admin_book') }}">Ajouter un livre</a>
-<a href="{{ path('app_admin_category') }}">Ajouter une catégorie</a>
-<a href="{{ path('app_admin_loan') }}">Gérer les emprunt</a>
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord - Bibliothek{% endblock %}
+
+{% block body %}
+
+    {% set today = date('today') %}
+
+    <div class="container py-5">
+
+        {# ================= BANDEAU ================= #}
+        <section class="profile-banner rounded-4 p-4 p-lg-5 mb-4">
+
+            <div class="d-flex flex-column flex-md-row justify-content-between
+                        align-items-md-center gap-3 mb-4">
+
+                <div>
+                    <p class="text-uppercase text-secondary small fw-bold mb-1">
+                        Administration
+                    </p>
+
+                    <h1 class="display-6 fw-bold mb-1">
+                        Tableau de bord
+                    </h1>
+
+                    <p class="text-secondary mb-0">
+                        Bonjour {{ app.user.firstname }}, voici l'état de la bibliothèque
+                        au {{ today|date('d/m/Y') }}.
+                    </p>
+                </div>
+
+                <a href="{{ path('app_home') }}" class="btn btn-outline-dark px-4">
+                    Voir le site
+                </a>
+
+            </div>
+
+            {# Chiffres clés #}
+            <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3">
+
+                <div class="col">
+                    <div class="admin-stat rounded-4 p-3">
+                        <p class="admin-stat-value">{{ stats.books }}</p>
+                        <p class="admin-stat-label">Livres</p>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="admin-stat rounded-4 p-3">
+                        <p class="admin-stat-value">{{ stats.copies }}</p>
+                        <p class="admin-stat-label">Exemplaires</p>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="admin-stat rounded-4 p-3">
+                        <p class="admin-stat-value">{{ stats.categories }}</p>
+                        <p class="admin-stat-label">Catégories</p>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="admin-stat rounded-4 p-3">
+                        <p class="admin-stat-value">{{ stats.users }}</p>
+                        <p class="admin-stat-label">Lecteurs</p>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="admin-stat rounded-4 p-3">
+                        <p class="admin-stat-value">{{ stats.activeLoans }}</p>
+                        <p class="admin-stat-label">Emprunts en cours</p>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="admin-stat rounded-4 p-3 {{ stats.lateLoans > 0 ? 'admin-stat-late' }}">
+                        <p class="admin-stat-value">{{ stats.lateLoans }}</p>
+                        <p class="admin-stat-label">En retard</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        {# Alerte retards #}
+        {% if stats.lateLoans > 0 %}
+            <div class="admin-alert rounded-4 p-3 mb-4 d-flex align-items-center justify-content-between gap-3">
+                <span>
+                    <strong>{{ stats.lateLoans }} emprunt{{ stats.lateLoans > 1 ? 's' }}</strong>
+                    en retard à relancer.
+                </span>
+            </div>
+        {% endif %}
+
+        {# ================= EMPRUNTS ================= #}
+        <section id="emprunts" class="admin-panel rounded-4 mb-5">
+
+            <div class="admin-panel-header">
+
+                <div>
+                    <h2 class="h5 fw-bold mb-0">Emprunts</h2>
+                    <p class="text-secondary small mb-0">
+                        Du plus récent au plus ancien.
+                    </p>
+                </div>
+
+                {% if loans is not empty %}
+                    <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+
+                        {# Filtre retards #}
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   role="switch"
+                                   id="late-only"
+                                   data-filter-late="loans-table"
+                                {{ stats.lateLoans == 0 ? 'disabled' }}>
+                            <label class="form-check-label small fw-medium text-nowrap" for="late-only">
+                                En retard uniquement ({{ stats.lateLoans }})
+                            </label>
+                        </div>
+
+                        {# Recherche #}
+                        <input type="search"
+                               class="form-control admin-search"
+                               placeholder="Rechercher un livre, un lecteur…"
+                               data-filter-table="loans-table">
+
+                    </div>
+                {% endif %}
+
+            </div>
+
+            {% if loans is empty %}
+
+                <p class="text-secondary text-center py-5 mb-0">
+                    Aucun emprunt pour le moment.
+                </p>
+
+            {% else %}
+
+                <div class="table-responsive admin-table-scroll">
+                    <table id="loans-table" class="table admin-table align-middle mb-0">
+
+                        <thead>
+                        <tr>
+                            <th>Livre</th>
+                            <th>Lecteur</th>
+                            <th>Emprunté le</th>
+                            <th>À rendre le</th>
+                            <th>Rendu le</th>
+                            <th>État</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                        {% for loan in loans %}
+
+                            {% set isReturned = loan.returnedAt is not null %}
+                            {% set isLate = not isReturned and loan.dueDate and loan.dueDate < today %}
+
+                            <tr class="{{ isLate ? 'admin-row-late' }}" data-late="{{ isLate ? '1' : '0' }}">
+
+                                {# Livre #}
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <img src="{{ loan.book.coverImage
+                                        ? asset('images/covers/' ~ loan.book.coverImage)
+                                        : asset('images/default-book.jpg') }}"
+                                             alt="" class="loan-cover">
+                                        <span class="fw-medium">{{ loan.book.title }}</span>
+                                    </div>
+                                </td>
+
+                                {# Lecteur #}
+                                <td>
+                                    <p class="mb-0">{{ loan.user.firstname }} {{ loan.user.lastname }}</p>
+                                    <p class="text-secondary small mb-0">{{ loan.user.email }}</p>
+                                </td>
+
+                                {# Emprunté le #}
+                                <td>{{ loan.borrowedAt|date('d/m/Y') }}</td>
+
+                                {# À rendre le #}
+                                <td>
+                                    {% if loan.dueDate %}
+                                        {{ loan.dueDate|date('d/m/Y') }}
+                                        {% if isLate %}
+                                            {% set daysLate = date(loan.dueDate).diff(today).days %}
+                                            <p class="small text-danger mb-0">
+                                                {{ daysLate }} jour{{ daysLate > 1 ? 's' }} de retard
+                                            </p>
+                                        {% endif %}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                {# Rendu le #}
+                                <td>
+                                    {{ isReturned ? loan.returnedAt|date('d/m/Y') : '—' }}
+                                </td>
+
+                                {# État #}
+                                <td>
+                                    {% if isReturned %}
+                                        <span class="loan-status loan-status-returned">Rendu</span>
+                                    {% elseif isLate %}
+                                        <span class="loan-status loan-status-late">En retard</span>
+                                    {% else %}
+                                        <span class="loan-status loan-status-active">En cours</span>
+                                    {% endif %}
+                                </td>
+
+                                {# Action #}
+                                <td class="text-end">
+                                    {% if not isReturned %}
+                                        <button type="button" class="btn btn-sm btn-dark text-nowrap">
+                                            Marquer comme rendu
+                                        </button>
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+                        </tbody>
+
+                    </table>
+                    <p class="admin-no-result text-secondary text-center py-5 mb-0" data-no-result="loans-table" hidden>
+                        Aucun emprunt ne correspond à votre filtre.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        {# ================= LIVRES ================= #}
+        <section id="livres" class="admin-panel rounded-4 mb-5">
+
+            <div class="admin-panel-header">
+
+                <div>
+                    <h2 class="h5 fw-bold mb-0">Livres</h2>
+                    <p class="text-secondary small mb-0">
+                        {{ stats.books }} titre{{ stats.books > 1 ? 's' }} au catalogue
+                    </p>
+                </div>
+
+                <div class="d-flex flex-column flex-sm-row gap-2">
+                    <input type="search"
+                           class="form-control admin-search"
+                           placeholder="Rechercher un titre, un auteur, un ISBN…"
+                           data-filter-table="books-table">
+
+                    <button type="button" class="btn btn-dark text-nowrap px-4">
+                        + Ajouter un livre
+                    </button>
+                </div>
+
+            </div>
+
+            <div class="table-responsive admin-table-scroll">
+                <table id="books-table" class="table admin-table align-middle mb-0">
+
+                    <thead>
+                    <tr>
+                        <th>Livre</th>
+                        <th>Catégories</th>
+                        <th>ISBN</th>
+                        <th class="text-center">Stock</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for book in books %}
+
+                        {% set borrowed = borrowedByBook[book.id] ?? 0 %}
+                        {% set available = book.quantity - borrowed %}
+
+                        <tr>
+
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="{{ book.coverImage
+                                    ? asset('images/covers/' ~ book.coverImage)
+                                    : asset('images/default-book.jpg') }}"
+                                         alt="" class="loan-cover">
+                                    <div>
+                                        <p class="fw-medium mb-0">{{ book.title }}</p>
+                                        <p class="text-secondary small mb-0">
+                                            {% for author in book.authors %}
+                                                {{ author.firstname }} {{ author.lastname }}{{ not loop.last ? ', ' }}
+                                            {% else %}
+                                                Auteur inconnu
+                                            {% endfor %}
+                                        </p>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>
+                                {% for category in book.categories %}
+                                    <span class="badge category-badge bg-dark rounded-pill me-1 mb-1">
+                                            {{ category.name }}
+                                        </span>
+                                {% else %}
+                                    <span class="text-secondary small">—</span>
+                                {% endfor %}
+                            </td>
+
+                            <td class="text-secondary small">{{ book.isbn }}</td>
+
+                            <td class="text-center">
+                                    <span class="fw-bold {{ available <= 0 ? 'text-danger' : (available == 1 ? 'text-warning' : 'text-success') }}">
+                                        {{ available }}
+                                    </span>
+                                <span class="text-secondary small">/ {{ book.quantity }}</span>
+                            </td>
+
+                            <td class="text-end text-nowrap">
+                                <a href="{{ path('app_book_show', {id: book.id}) }}"
+                                   class="btn btn-sm btn-light">Voir</a>
+                                <a href="{{ path('app_admin_book') }}" type="button" class="btn btn-sm btn-outline-dark">Modifier</a>
+                                <button type="button" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-secondary py-5">
+                                Aucun livre pour le moment.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+        <div class="row g-5">
+
+            {# ================= CATÉGORIES ================= #}
+            <div class="col-lg-7">
+
+                <section id="categories" class="admin-panel rounded-4 h-100">
+
+                    <div class="admin-panel-header">
+
+                        <div>
+                            <h2 class="h5 fw-bold mb-0">Catégories</h2>
+                            <p class="text-secondary small mb-0">
+                                {{ stats.categories }} rubrique{{ stats.categories > 1 ? 's' }}
+                            </p>
+                        </div>
+
+                        <a href="{{ path('app_admin_category') }}" type="button" class="btn btn-dark text-nowrap px-4">
+                            + Ajouter une catégorie
+                        </a>
+
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table admin-table align-middle mb-0">
+
+                            <thead>
+                            <tr>
+                                <th>Nom</th>
+                                <th class="text-center">Livres</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+                            {% for category in categories %}
+                                <tr>
+
+                                    <td>
+                                        <p class="fw-medium mb-0">{{ category.name }}</p>
+                                        {% if category.description %}
+                                            <p class="text-secondary small mb-0">
+                                                {{ category.description|length > 70
+                                                ? category.description|slice(0, 70) ~ '…'
+                                                : category.description }}
+                                            </p>
+                                        {% endif %}
+                                    </td>
+
+                                    <td class="text-center fw-bold">
+                                        {{ booksByCategory[category.id] ?? 0 }}
+                                    </td>
+
+                                    <td class="text-end text-nowrap">
+                                        <a href="{{ path('app_category_show', {id: category.id}) }}"
+                                           class="btn btn-sm btn-light">Voir</a>
+                                        <button type="button" class="btn btn-sm btn-outline-dark">Modifier</button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                    </td>
+
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-secondary py-5">
+                                        Aucune catégorie pour le moment.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                </section>
+
+            </div>
+
+            {# ================= DERNIERS INSCRITS ================= #}
+            <div class="col-lg-5">
+
+                <section id="lecteurs" class="admin-panel rounded-4 h-100">
+
+                    <div class="admin-panel-header">
+                        <div>
+                            <h2 class="h5 fw-bold mb-0">Derniers inscrits</h2>
+                            <p class="text-secondary small mb-0">
+                                {{ stats.users }} lecteur{{ stats.users > 1 ? 's' }} au total
+                            </p>
+                        </div>
+                    </div>
+
+                    <ul class="list-unstyled mb-0">
+                        {% for user in latestUsers %}
+                            <li class="admin-user d-flex align-items-center gap-3">
+
+                                <span class="admin-user-initials">
+                                    {{ user.firstname|first|upper }}{{ user.lastname|first|upper }}
+                                </span>
+
+                                <div class="flex-grow-1">
+                                    <p class="fw-medium mb-0">
+                                        {{ user.firstname }} {{ user.lastname }}
+                                        {% if 'ROLE_ADMIN' in user.roles %}
+                                            <span class="badge bg-dark rounded-pill ms-1">Admin</span>
+                                        {% endif %}
+                                    </p>
+                                    <p class="text-secondary small mb-0">{{ user.email }}</p>
+                                </div>
+
+                                <span class="text-secondary small text-nowrap">
+                                    {{ user.createdAt|date('d/m/Y') }}
+                                </span>
+
+                            </li>
+                        {% else %}
+                            <li class="text-secondary text-center py-5">
+                                Aucun lecteur inscrit.
+                            </li>
+                        {% endfor %}
+                    </ul>
+
+                </section>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {# Recherche dans le tableau des livres #}
+    {# Recherche et filtres des tableaux #}
+    <script>
+        function applyFilters(tableId) {
+            const table = document.getElementById(tableId);
+            if (!table) return;
+
+            const searchInput = document.querySelector(`[data-filter-table="${tableId}"]`);
+            const lateCheckbox = document.querySelector(`[data-filter-late="${tableId}"]`);
+            const noResult = document.querySelector(`[data-no-result="${tableId}"]`);
+
+            const search = searchInput ? searchInput.value.toLowerCase().trim() : '';
+            const lateOnly = lateCheckbox ? lateCheckbox.checked : false;
+
+            let visibleRows = 0;
+
+            table.querySelectorAll('tbody tr').forEach((row) => {
+                const matchesSearch = row.textContent.toLowerCase().includes(search);
+                const matchesLate = !lateOnly || row.dataset.late === '1';
+                const isVisible = matchesSearch && matchesLate;
+
+                row.hidden = !isVisible;
+                if (isVisible) visibleRows++;
+            });
+
+            if (noResult) {
+                noResult.hidden = visibleRows > 0;
+            }
+        }
+
+        // Recherche texte
+        document.querySelectorAll('[data-filter-table]').forEach((input) => {
+            input.addEventListener('input', () => applyFilters(input.dataset.filterTable));
+        });
+
+        // Interrupteur "En retard uniquement"
+        document.querySelectorAll('[data-filter-late]').forEach((checkbox) => {
+            checkbox.addEventListener('change', () => applyFilters(checkbox.dataset.filterLate));
+        });
+    </script>
+
+{% endblock %}

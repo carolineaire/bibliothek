@@ -52,6 +52,40 @@ class BookRepository extends ServiceEntityRepository
         return new Paginator($query);
     }
 
+    // Tous les livres avec leurs auteurs et catégories (en une seule requête)
+    public function findAllWithRelations(): array
+    {
+        return $this->createQueryBuilder('b')
+            ->addSelect('a', 'c')
+            ->leftJoin('b.authors', 'a')
+            ->leftJoin('b.categories', 'c')
+            ->orderBy('b.title', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+// Nombre total d'exemplaires (somme des quantités)
+    public function countCopies(): int
+    {
+        return (int) $this->createQueryBuilder('b')
+            ->select('SUM(b.quantity)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+// Nombre de livres par catégorie : [categoryId => total]
+    public function countByCategory(): array
+    {
+        $rows = $this->createQueryBuilder('b')
+            ->select('c.id AS categoryId, COUNT(b.id) AS total')
+            ->join('b.categories', 'c')
+            ->groupBy('c.id')
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_column($rows, 'total', 'categoryId');
+    }
+
 //    /**
 //     * @return Book[] Returns an array of Book objects
 //     */
