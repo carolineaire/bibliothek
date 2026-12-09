@@ -1,1 +1,170 @@
-<p>Les emprunt de l'utilisateur fonctionne!</p>
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes emprunts - Bibliothek{% endblock %}
+
+{% block body %}
+
+    {% set today = date('today') %}
+    {% set activeLoans = loans|filter(l => l.returnedAt is null) %}
+    {% set lateLoans = activeLoans|filter(l => l.dueDate and l.dueDate < today) %}
+
+    <div class="container py-5">
+
+        {# En-tête #}
+        <section class="profile-banner rounded-4 p-4 p-lg-5 mb-5">
+
+            <div class="d-flex flex-column flex-md-row justify-content-between
+                        align-items-md-center gap-3">
+
+                <div>
+
+                    <p class="text-uppercase text-secondary small fw-bold mb-1">
+                        Mon espace lecteur
+                    </p>
+
+                    <h1 class="display-6 fw-bold mb-1">
+                        Mes emprunts
+                    </h1>
+
+                    <p class="text-secondary mb-0">
+                        Retrouvez l'historique de tous vos emprunts.
+                    </p>
+
+                </div>
+
+                {# Résumé #}
+                <div class="d-flex gap-3">
+
+                    <div class="loan-summary rounded-4 px-4 py-3 text-center">
+                        <p class="h3 fw-bold mb-0">{{ activeLoans|length }}</p>
+                        <p class="text-secondary small mb-0">en cours</p>
+                    </div>
+
+                    {% if lateLoans|length > 0 %}
+                        <div class="loan-summary loan-summary-late rounded-4 px-4 py-3 text-center">
+                            <p class="h3 fw-bold mb-0">{{ lateLoans|length }}</p>
+                            <p class="small mb-0">en retard</p>
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+        {% if loans is empty %}
+
+            {# Aucun emprunt #}
+            <div class="text-center py-5">
+
+                <p class="lead text-secondary mb-4">
+                    Vous n'avez encore emprunté aucun livre.
+                </p>
+
+                <a href="{{ path('app_catalog') }}" class="btn btn-dark px-4">
+                    Parcourir le catalogue
+                </a>
+
+            </div>
+
+        {% else %}
+
+            {# Liste des emprunts #}
+            <div class="table-responsive">
+
+                <table class="table loan-table align-middle">
+
+                    <thead>
+                    <tr>
+                        <th scope="col">Livre</th>
+                        <th scope="col">Emprunté le</th>
+                        <th scope="col">À rendre le</th>
+                        <th scope="col">Rendu le</th>
+                        <th scope="col" class="text-end">État</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for loan in loans %}
+
+                        {% set book = loan.book %}
+
+                        <tr>
+
+                            {# Livre #}
+                            <td>
+                                <a href="{{ path('app_book_show', {id: book.id}) }}"
+                                   class="loan-book d-flex align-items-center gap-3
+                                              text-dark text-decoration-none">
+
+                                    <img src="{{ book.coverImage
+                                    ? asset('images/covers/' ~ book.coverImage)
+                                    : asset('images/default-book.jpg') }}"
+                                         alt="Couverture de {{ book.title }}"
+                                         class="loan-cover">
+
+                                    <div>
+                                        <p class="fw-bold mb-0">{{ book.title }}</p>
+                                        <p class="text-secondary small mb-0">
+                                            {% for author in book.authors %}
+                                                {{ author.firstname }} {{ author.lastname }}{{ not loop.last ? ', ' }}
+                                            {% endfor %}
+                                        </p>
+                                    </div>
+
+                                </a>
+                            </td>
+
+                            {# Dates #}
+                            <td>{{ loan.borrowedAt|date('d/m/Y') }}</td>
+
+                            <td>
+                                {{ loan.dueDate ? loan.dueDate|date('d/m/Y') : '—' }}
+                            </td>
+
+                            <td>
+                                {{ loan.returnedAt ? loan.returnedAt|date('d/m/Y') : '—' }}
+                            </td>
+
+                            {# État #}
+                            <td class="text-end">
+                                {% if loan.returnedAt %}
+                                    <span class="loan-status loan-status-returned">
+                                            Rendu
+                                        </span>
+                                {% elseif loan.dueDate and loan.dueDate < today %}
+                                    <span class="loan-status loan-status-late">
+                                            En retard
+                                        </span>
+                                {% else %}
+                                    <span class="loan-status loan-status-active">
+                                            En cours
+                                        </span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% endif %}
+
+        {# Retour au profil #}
+        <div class="text-center mt-5">
+            <a href="{{ path('app_profile') }}"
+               class="text-secondary text-decoration-none small">
+                &larr; Retour à mon profil
+            </a>
+        </div>
+
+    </div>
+
+{% endblock %}

@@ -82,11 +82,15 @@ final class ProfileController extends AbstractController
         ]);
     }
 
-    #[Route('/profile/user-loans', name: 'app_profile_loan')]
-    public function userLoans(): Response
+    #[Route('/profile/loans', name: 'app_profile_loan')]
+    #[IsGranted('ROLE_USER')]
+    public function loans(LoanRepository $loanRepo): Response
     {
+        /** @var User $user */
+        $user = $this->getUser();
+
         return $this->render('user-profile/user_loan.html.twig', [
-            'controller_name' => 'ProfileController',
+            'loans' => $loanRepo->findByUserWithBook($user),
         ]);
     }
 }

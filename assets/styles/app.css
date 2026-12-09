@@ -280,6 +280,102 @@
     opacity: 0.6;
 }
 
+/* ---------- Mes emprunts ---------- */
+
+/* Résumé dans le bandeau */
+
+.loan-summary {
+    background-color: white;
+    min-width: 110px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.loan-summary-late {
+    color: #b02a37;
+}
+
+/* Tableau */
+
+.loan-table thead th {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6c757d;
+    border-bottom: 1px solid #dee2e6;
+    padding-bottom: 1rem;
+}
+
+.loan-table tbody td {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    font-size: 0.95rem;
+    border-color: #f1f1f1;
+}
+
+.loan-table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.loan-table tbody tr:hover {
+    background-color: #faf9f7;
+}
+
+/* Livre */
+
+.loan-cover {
+    width: 48px;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    flex-shrink: 0;
+}
+
+.loan-book {
+    transition: opacity 0.2s ease;
+}
+
+.loan-book:hover {
+    opacity: 0.7;
+}
+
+/* Pastilles d'état */
+
+.loan-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 50rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.loan-status::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: currentColor;
+}
+
+.loan-status-active {
+    background-color: #e7f1ff;
+    color: #0b5ed7;
+}
+
+.loan-status-late {
+    background-color: #fde8ea;
+    color: #b02a37;
+}
+
+.loan-status-returned {
+    background-color: #e6f4ea;
+    color: #1e7e34;
+}
+
 /* ---------------- PAGE LIVRE ---------------- */
 
 .book-detail {
